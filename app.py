@@ -148,12 +148,22 @@ st.markdown("""
             border-radius: 0 0 8px 8px;
         }
         
-        /* Metric box */
-        [data-testid="metric-container"] {
+        /* Metric box container & BLACK text fix */
+        [data-testid="metric-container"],
+        [data-testid="stMetric"] {
             background-color: #e8ddd0;
             border-radius: 12px;
             padding: 15px;
             border: 2px solid #8b6b4c;
+        }
+
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricLabel"] *,
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricValue"] *,
+        [data-testid="stMetricDelta"],
+        [data-testid="stMetricDelta"] * {
+            color: #000000 !important;
         }
         
         /* Dataframe text */
@@ -206,26 +216,17 @@ with st.expander("ℹ️ About This App"):
 
 # ========== Conformal Prediction Settings ==========
 st.markdown('<div class="section-header">📐 Conformal Prediction Settings</div>', unsafe_allow_html=True)
-cp_col1, cp_col2 = st.columns([1, 2])
-with cp_col1:
-    confidence_level = st.selectbox(
-        "Target Coverage (Confidence Level)",
-        options=[0.80, 0.85, 0.90, 0.95],
-        index=2,  # Default: 90%
-        format_func=lambda x: f"{int(x * 100)}%"
+confidence_level = st.selectbox(
+    "Target Coverage (Confidence Level)",
+    options=[0.80, 0.85, 0.90, 0.95],
+    index=2,  # Default: 90%
+    format_func=lambda x: f"{int(x * 100)}%"
+)
+if conformal_residuals is None:
+    st.warning(
+        "⚠️ File `'conformal_residuals.pkl'` not found. "
+        "Run the calibration export script to enable conformal prediction intervals."
     )
-with cp_col2:
-    if conformal_residuals is not None:
-        q_hat_preview = compute_conformal_q(conformal_residuals, confidence_level)
-        st.info(
-            f"✅ Conformal calibration loaded (`n_cal = {len(conformal_residuals)}`). "
-            f"Half-width quantile: **±{q_hat_preview:.2f} kPa** at {int(confidence_level*100)}% target coverage."
-        )
-    else:
-        st.warning(
-            "⚠️ File `'conformal_residuals.pkl'` not found. "
-            "Run the calibration export script to enable conformal prediction intervals."
-        )
 
 # ========== Input Section ==========
 st.markdown('<div class="section-header">📊 Enter 18 Soil Parameters</div>', unsafe_allow_html=True)
